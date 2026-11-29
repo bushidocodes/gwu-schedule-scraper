@@ -123,13 +123,17 @@ Supported department codes: `BME`, `CE`, `CSCI`, `ECE`, `EMSE`, `MAE`
 
 Note: `instructors` is always an array (wraps the scraper's single `instructor` string). Times are empty strings `""` when not available. Schedule entries are expanded per day (one entry per day letter).
 
+Without `dept`, departments are fetched together. If some of them fail, the response is still `200`: `sections` holds the departments that succeeded, and `errors` lists the rest as `{ "dept", "message" }`. If every department fetch fails, the response is `502` and uses the first failure's message.
+
+A `200` page that is not the schedule printer (a login wall, block page, or maintenance page) is treated as a fetch failure and is not cached. A real printer page that lists no classes is cached as an empty `sections` list.
+
 #### Error responses
 
 | Status | Meaning |
 |--------|---------|
-| `400`  | Invalid `termId` format or unknown `dept` code |
+| `400`  | Invalid `termId` format, unknown `dept` code, or more than one `dept` value |
 | `404`  | Route does not exist |
-| `502`  | GWU upstream fetch failed (network error, site down, etc.) |
+| `502`  | GWU upstream fetch failed (network error, site down, or a non-schedule page). For the all-departments route, this is returned only when every department fetch fails. |
 
 ## Cache
 
