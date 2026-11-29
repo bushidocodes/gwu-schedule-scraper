@@ -88,7 +88,7 @@ app.get("/departments", (_req, res) => {
 // GET /terms/:termId/sections[?dept=CSCI]
 app.get("/terms/:termId/sections", async (req, res) => {
   const { termId } = req.params;
-  const dept = (req.query.dept as string | undefined)?.toUpperCase();
+  const rawDept = req.query.dept;
 
   if (!isValidTermId(termId)) {
     res
@@ -97,6 +97,17 @@ app.get("/terms/:termId/sections", async (req, res) => {
     return;
   }
 
+  // Repeated `?dept=` values are an array. Calling toUpperCase on that throws
+  // and the error handler would report it as a GWU failure.
+  if (rawDept !== undefined && typeof rawDept !== "string") {
+    res.status(400).json({
+      error: `Invalid dept: expected a single department code. Supported: ${DEPARTMENTS.join(", ")}`,
+    });
+    return;
+  }
+
+  const dept = rawDept?.toUpperCase();
+
   if (dept && !(DEPARTMENTS as readonly string[]).includes(dept)) {
     res
       .status(400)
@@ -104,28 +115,39 @@ app.get("/terms/:termId/sections", async (req, res) => {
     return;
   }
 
-  let sections: ApiSection[];
   if (dept) {
-    sections = await fetchDept(termId, dept);
-  } else {
-    // Fetch all departments in parallel and dedupe by CRN
-    const results = await Promise.allSettled(DEPARTMENTS.map((d) => fetchDept(termId, d)));
-    results.forEach((r, i) => {
-      if (r.status === "rejected") {
-        console.error(`[error] dept=${DEPARTMENTS[i]} term=${termId}: ${toErrorMessage(r.reason)}`);
-      }
-    });
-    const combined = results
-      .filter((r): r is PromiseFulfilledResult<ApiSection[]> => r.status === "fulfilled")
-      .flatMap((r) => r.value);
-    const seen = new Set<number>();
-    sections = combined.filter((s) => {
-      if (seen.has(s.crn)) return false;
-      seen.add(s.crn);
-      return true;
-    });
+    const sections = await fetchDept(termId, dept);
+    res.json({ sections });
+    return;
   }
-  res.json({ sections });
+
+  // Fetch all departments in parallel and dedupe by CRN. A total failure is
+  // the same 502 as one department; a partial failure still returns sections.
+  const results = await Promise.allSettled(DEPARTMENTS.map((d) => fetchDept(termId, d)));
+  const errors: { dept: string; message: string }[] = [];
+  const combined: ApiSection[] = [];
+  results.forEach((result, i) => {
+    if (result.status === "rejected") {
+      const message = toErrorMessage(result.reason);
+      console.error(`[error] dept=${DEPARTMENTS[i]} term=${termId}: ${message}`);
+      errors.push({ dept: DEPARTMENTS[i], message });
+      return;
+    }
+    combined.push(...result.value);
+  });
+
+  if (errors.length === DEPARTMENTS.length) {
+    res.status(502).json({ error: `Failed to fetch from GWU: ${errors[0].message}` });
+    return;
+  }
+
+  const seen = new Set<number>();
+  const sections = combined.filter((s) => {
+    if (seen.has(s.crn)) return false;
+    seen.add(s.crn);
+    return true;
+  });
+  res.json(errors.length > 0 ? { sections, errors } : { sections });
 });
 
 // Catch-all: unknown routes return JSON 404 instead of Express's default HTML response

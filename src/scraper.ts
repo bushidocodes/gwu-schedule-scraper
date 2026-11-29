@@ -1,5 +1,12 @@
 export const FETCH_TIMEOUT_MS = 15_000;
 
+/**
+ * Class on the printer's column-header table. It is present even when the
+ * subject has no sections ("No classes found"), and absent from login walls,
+ * block pages, and maintenance HTML.
+ */
+const SCHEDULE_PAGE_MARKER = "courseListingHeader";
+
 export async function fetchSchedule(
   term: string,
   subject: string,
@@ -17,5 +24,9 @@ export async function fetchSchedule(
     throw new Error(`HTTP ${response.status} from ${url}`);
   }
 
-  return response.text();
+  const html = await response.text();
+  if (!html.includes(SCHEDULE_PAGE_MARKER)) {
+    throw new Error(`Response from ${url} is not a schedule printer page`);
+  }
+  return html;
 }
