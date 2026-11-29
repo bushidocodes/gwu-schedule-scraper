@@ -10,12 +10,21 @@ export function toErrorMessage(err: unknown): string {
 }
 
 /**
- * Returns true when `id` matches the GWU term ID format: four digits followed
- * by `01` (Spring), `02` (Summer), or `03` (Fall).  E.g. `"202601"`.
+ * Returns true when `id` is a GWU term this process will fetch: four digits
+ * followed by `01` (Spring), `02` (Summer), or `03` (Fall), and a year in the
+ * window published by `getTerms()` (previous calendar year through two years
+ * ahead).  E.g. `"202601"`.
+ *
+ * Ids outside that window are rejected so the unauthenticated sections route
+ * cannot fan out requests to my.gwu.edu for arbitrary terms.
  *
  * Kept in `src/` so it can be used by both the CLI (`src/index.ts`) and the
  * API server (`api/terms.ts`) without creating a circular package dependency.
  */
 export function isValidTermId(id: string): boolean {
-  return /^\d{4}(?:01|02|03)$/.test(id);
+  if (!/^\d{4}(?:01|02|03)$/.test(id)) return false;
+  const year = Number(id.slice(0, 4));
+  const currentYear = new Date().getFullYear();
+  // Keep in sync with the year loop in api/terms.ts getTerms().
+  return year >= currentYear - 1 && year <= currentYear + 2;
 }

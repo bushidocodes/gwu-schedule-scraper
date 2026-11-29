@@ -55,6 +55,13 @@ describe("CLI argument validation", () => {
     expect(stderr).not.toMatch(/HTTP/);
   });
 
+  it("exits 1 for a term id outside the published year window without fetching", () => {
+    const { stderr, status } = run("--term", "000001", "--subject", "CSCI");
+    expect(status).toBe(1);
+    expect(stderr).toMatch(/invalid term ID/i);
+    expect(stderr).not.toMatch(/HTTP/);
+  });
+
   it("exits 1 with a clear message for an invalid subject", () => {
     const { stderr, status } = run("--term", "202601", "--subject", "123INVALID");
     expect(status).toBe(1);

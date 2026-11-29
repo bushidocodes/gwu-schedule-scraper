@@ -73,7 +73,7 @@ curl http://localhost:3000/departments
 
 ### `GET /terms/:termId/sections`
 
-Returns all sections for a given term across all supported SEAS departments (BME, CE, CSCI, ECE, EMSE, MAE). Departments are fetched in parallel and deduplicated by CRN.
+Returns all sections for a given term across all supported SEAS departments (BME, CE, CSCI, ECE, EMSE, MAE). Departments are fetched in parallel and deduplicated by CRN. Term ids outside the published window (previous calendar year through two years ahead) are rejected with 400 and are not fetched.
 
 ```bash
 curl http://localhost:3000/terms/202601/sections
@@ -133,7 +133,7 @@ A `200` page that is not the schedule printer (a login wall, block page, or main
 
 | Status | Meaning |
 |--------|---------|
-| `400`  | Invalid `termId` format, unknown `dept` code, or more than one `dept` value |
+| `400`  | Invalid `termId` (format or outside the published year window), unknown `dept` code, or more than one `dept` value |
 | `404`  | Route does not exist |
 | `502`  | GWU upstream fetch failed (network error, site down, or a non-schedule page). For the all-departments route, this is returned only when every department fetch fails. |
 

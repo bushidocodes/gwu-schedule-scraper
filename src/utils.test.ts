@@ -42,8 +42,17 @@ describe("isValidTermId", () => {
   });
 
   it("accepts valid Fall term IDs", () => {
-    expect(isValidTermId("202603")).toBe(true);
-    expect(isValidTermId("203003")).toBe(true);
+    const currentYear = new Date().getFullYear();
+    expect(isValidTermId(`${currentYear}03`)).toBe(true);
+    expect(isValidTermId(`${currentYear + 2}03`)).toBe(true);
+  });
+
+  it("rejects term ids outside the published year window", () => {
+    const currentYear = new Date().getFullYear();
+    expect(isValidTermId("000001")).toBe(false);
+    expect(isValidTermId("999903")).toBe(false);
+    expect(isValidTermId(`${currentYear - 2}01`)).toBe(false);
+    expect(isValidTermId(`${currentYear + 3}02`)).toBe(false);
   });
 
   it("rejects an invalid semester code", () => {
