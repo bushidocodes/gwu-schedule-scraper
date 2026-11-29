@@ -5,18 +5,21 @@ Scrapes George Washington University's course scheduling system and outputs stru
 ## Requirements
 
 - Node.js 22+
+- pnpm 11 (the `packageManager` field in `package.json`)
 
 ## Install
 
 ```sh
-npm install
+pnpm install
 ```
 
 ## Usage
 
 ```sh
-node src/index.ts --term <termId> --subject <subjId> [--campus <campId>] [--output <file>]
+pnpm start --term <termId> --subject <subjId> [--campus <campId>] [--output <file>] [--pretty]
 ```
+
+The `start` script runs the TypeScript entry with `--experimental-strip-types`. Pass the flags directly to `pnpm start`.
 
 | Flag | Short | Required | Default | Description |
 |------|-------|----------|---------|-------------|
@@ -24,6 +27,7 @@ node src/index.ts --term <termId> --subject <subjId> [--campus <campId>] [--outp
 | `--subject` | `-s` | yes | — | Subject code (e.g. `CSCI`, `MATH`) |
 | `--campus` | `-c` | no | `1` | Campus ID |
 | `--output` | `-o` | no | stdout | Write JSON to a file instead of stdout |
+| `--pretty` | `-p` | no | off | Pretty-print the JSON output |
 
 Output goes to **stdout** by default, making it easy to pipe to other tools.
 
@@ -31,16 +35,19 @@ Output goes to **stdout** by default, making it easy to pipe to other tools.
 
 ```sh
 # print to terminal
-node src/index.ts --term 202503 --subject CSCI
+pnpm start --term 202503 --subject CSCI
 
 # pipe to jq
-node src/index.ts --term 202503 --subject CSCI | jq '.[] | .name'
+pnpm start --term 202503 --subject CSCI | jq '.[] | .name'
 
 # write to a file
-node src/index.ts --term 202503 --subject CSCI --output courses.json
+pnpm start --term 202503 --subject CSCI --output courses.json
+
+# pretty-print
+pnpm start --term 202503 --subject CSCI --pretty
 
 # short flags
-node src/index.ts -t 202503 -s MATH -o math.json
+pnpm start -t 202503 -s MATH -o math.json
 ```
 
 ## Term IDs
@@ -87,8 +94,11 @@ Multi-day courses produce one `schedule` entry per day. Courses with no schedule
 
 ```sh
 # type check
-node node_modules/typescript/bin/tsc --noEmit
+pnpm typecheck
+
+# lint
+pnpm lint
 
 # run tests
-node node_modules/vitest/vitest.mjs run
+pnpm test
 ```
