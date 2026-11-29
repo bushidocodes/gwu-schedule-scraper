@@ -21,7 +21,7 @@ if (process.env.PORT !== undefined && PORT === 3000 && process.env.PORT !== "300
 export interface ApiSection {
   crn: number;
   department: string;
-  courseID: number;
+  courseID: number | string;
   section: string;
   name: string;
   credit: string;

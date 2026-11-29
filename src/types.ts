@@ -23,8 +23,12 @@ export interface Schedule {
 export interface Course {
   crn: number;
   department: string;
-  /** `NaN` when the subject cell contains only a department code with no course number. */
-  courseID: number;
+  /**
+   * All-digit course tokens stay numbers (`1011`). A letter suffix is kept
+   * as text (`"1011W"`) instead of being truncated. `NaN` when the subject
+   * cell has no course token.
+   */
+  courseID: number | string;
   section: string;
   name: string;
   credit: string;
