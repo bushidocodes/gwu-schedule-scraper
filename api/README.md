@@ -5,14 +5,16 @@ Express REST API that wraps the [gwu-schedule-scraper](https://github.com/bushid
 ## Prerequisites
 
 - **Node.js 22+** (uses `--experimental-strip-types` to run TypeScript directly)
+- **pnpm 11** (see `packageManager` in the root `package.json`)
 - **GWU network access** — the scraper fetches from `my.gwu.edu`, which may require a GWU VPN or on-campus connection
 
 ## Quick Start
 
+From the repository root:
+
 ```bash
-cd api
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 The server starts on `http://localhost:3000` and watches for file changes in dev mode.
@@ -20,13 +22,13 @@ The server starts on `http://localhost:3000` and watches for file changes in dev
 To run without watching:
 
 ```bash
-npm start
+pnpm start:api
 ```
 
-To run the test suite:
+To run the test suite (CLI and API):
 
 ```bash
-npm test
+pnpm test
 ```
 
 ## Endpoints
@@ -114,8 +116,8 @@ Supported department codes: `BME`, `CE`, `CSCI`, `ECE`, `EMSE`, `MAE`
           "endTime": "03:35PM"
         }
       ],
-      "startDate": "01/13/2025",
-      "endDate": "05/02/2025"
+      "startDate": "01/13/25",
+      "endDate": "05/02/25"
     }
   ]
 }
@@ -145,10 +147,10 @@ Scraped results are cached to `../cache/` (a `cache/` directory at the repo root
 
 ```bash
 # Cache for 30 minutes
-CACHE_TTL_MS=1800000 npm run dev
+CACHE_TTL_MS=1800000 pnpm dev
 
 # Disable cache effectively (1ms TTL)
-CACHE_TTL_MS=1 npm run dev
+CACHE_TTL_MS=1 pnpm dev
 ```
 
 ## Deployment
@@ -171,7 +173,7 @@ gwu-schedule-scraper/
   src/
     scraper.ts        # fetchSchedule() — HTTP fetch from my.gwu.edu
     scraper.test.ts
-    parser.ts         # parseCourses() — Cheerio HTML parser
+    parser.ts         # parseCourses() — HTML parser for the schedule printer
     parser.test.ts
     types.ts          # Course, Schedule interfaces
     index.ts          # CLI entry point (--term, --subject, --pretty …)
@@ -179,13 +181,12 @@ gwu-schedule-scraper/
     utils.ts          # Shared helpers (toErrorMessage, isValidTermId)
     utils.test.ts
   api/
-    server.ts         # Express server (this package's entry point)
+    server.ts         # Express server (pnpm dev / pnpm start:api)
     server.test.ts
     terms.ts          # Term list and getTerms()
     terms.test.ts
     cache.ts          # File-based cache (createCache factory)
     cache.test.ts
-    package.json
     tsconfig.json
   cache/              # Auto-created at runtime; git-ignored
 ```

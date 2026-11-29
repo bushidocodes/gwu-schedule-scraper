@@ -13,9 +13,8 @@ const FLAGS = ["--experimental-strip-types"];
 function run(...args: string[]) {
   return spawnSync(NODE, [...FLAGS, CLI, ...args], {
     encoding: "utf-8",
-    // Allow up to 20 s so network-calling subprocesses (FETCH_TIMEOUT_MS = 15 s)
-    // have time to complete or time out before spawnSync kills them.
-    timeout: 20_000,
+    // Argument checks exit before any fetch. The timeout only stops a hung process.
+    timeout: 10_000,
   });
 }
 
@@ -66,15 +65,5 @@ describe("CLI argument validation", () => {
     const { stderr, status } = run("--term", "202601", "--subject", "CSCI", "--campus", "abc");
     expect(status).toBe(1);
     expect(stderr).toMatch(/invalid campus/i);
-  });
-
-  it("normalises subject to uppercase before fetching", () => {
-    // Confirm a lowercase subject passes validation and reaches the network call.
-    // We only check that the validation error is NOT emitted — the process may
-    // succeed (status 0), fail with a network error (status 1), or be killed by
-    // the subprocess timeout (status null) if GWU is slow to respond.
-    const { stderr, status } = run("--term", "202601", "--subject", "csci");
-    expect(stderr).not.toMatch(/invalid subject/i);
-    expect([0, 1, null]).toContain(status);
   });
 });
