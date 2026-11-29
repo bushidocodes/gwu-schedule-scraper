@@ -62,6 +62,8 @@ George Washington University term IDs follow the format `YYYYSS`:
 
 Examples: `202601` = Spring 2026, `202503` = Fall 2025, `202502` = Summer 2025.
 
+The CLI and API accept only the previous calendar year through two years ahead. Other years are rejected and are not fetched.
+
 ## Output format
 
 Each element in the JSON array represents one course section:

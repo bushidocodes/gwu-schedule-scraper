@@ -91,9 +91,11 @@ app.get("/terms/:termId/sections", async (req, res) => {
   const rawDept = req.query.dept;
 
   if (!isValidTermId(termId)) {
-    res
-      .status(400)
-      .json({ error: `Invalid termId: ${termId}. Expected format YYYYSS (e.g. 202601)` });
+    res.status(400).json({
+      error:
+        `Invalid termId: ${termId}. Expected a published term YYYYSS ` +
+        `(e.g. 202601) from the previous year through two years ahead.`,
+    });
     return;
   }
 

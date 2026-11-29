@@ -56,7 +56,7 @@ async function main(): Promise<void> {
 
   if (!isValidTermId(term)) {
     console.error(
-      `Error: invalid term ID "${term}". Expected format YYYYSS where SS is 01 (Spring), 02 (Summer), or 03 (Fall). E.g. 202601`,
+      `Error: invalid term ID "${term}". Expected a published term YYYYSS (01 Spring, 02 Summer, 03 Fall) from the previous year through two years ahead. E.g. 202601`,
     );
     process.exit(1);
   }

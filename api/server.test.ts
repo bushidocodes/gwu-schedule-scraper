@@ -131,6 +131,22 @@ describe("GET /terms/:termId/sections validation", () => {
     const body = (await res.json()) as { error: string };
     expect(body.error).toMatch(/unknown department/i);
   });
+
+  it("returns 400 for a term id outside the published window and does not fetch upstream", async () => {
+    const upstream = vi.fn(async () => {
+      throw new Error("upstream should not be called");
+    });
+    stubUpstream(upstream);
+
+    const currentYear = new Date().getFullYear();
+    for (const termId of ["000001", "999903", `${currentYear + 3}01`]) {
+      const res = await fetch(`${baseUrl}/terms/${termId}/sections`);
+      expect(res.status).toBe(400);
+      const body = (await res.json()) as { error: string };
+      expect(body.error).toMatch(/invalid termid/i);
+    }
+    expect(upstream).not.toHaveBeenCalled();
+  });
 });
 
 describe("GET /departments", () => {

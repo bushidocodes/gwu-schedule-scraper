@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { getTerms } from "./terms.ts";
 
-// isValidTermId is tested thoroughly in src/utils.test.ts (it now lives in
-// src/utils.ts and is re-exported from here).  No duplication needed.
+// Format cases for isValidTermId live in src/utils.test.ts. This file checks
+// that the validator stays aligned with the ids getTerms() publishes.
 
 describe("getTerms", () => {
   it("includes terms for the current year", () => {
@@ -42,5 +42,23 @@ describe("getTerms", () => {
     const { isValidTermId } = await import("./terms.ts");
     expect(isValidTermId("202601")).toBe(true);
     expect(isValidTermId("bad")).toBe(false);
+  });
+
+  it("isValidTermId accepts only the ids getTerms publishes", async () => {
+    const { isValidTermId } = await import("./terms.ts");
+    const published = new Set(getTerms().map((term) => term.id));
+    const currentYear = new Date().getFullYear();
+
+    for (const id of published) {
+      expect(isValidTermId(id)).toBe(true);
+    }
+
+    for (const year of [0, currentYear - 2, currentYear + 3, 9999]) {
+      for (const code of ["01", "02", "03"]) {
+        const id = String(year).padStart(4, "0") + code;
+        expect(published.has(id)).toBe(false);
+        expect(isValidTermId(id)).toBe(false);
+      }
+    }
   });
 });
