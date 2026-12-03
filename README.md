@@ -21,13 +21,13 @@ pnpm start --term <termId> --subject <subjId> [--campus <campId>] [--output <fil
 
 The `start` script runs the TypeScript entry with `--experimental-strip-types`. Pass the flags directly to `pnpm start`.
 
-| Flag | Short | Required | Default | Description |
-|------|-------|----------|---------|-------------|
-| `--term` | `-t` | yes | — | Term ID (see below) |
-| `--subject` | `-s` | yes | — | Subject code (e.g. `CSCI`, `MATH`) |
-| `--campus` | `-c` | no | `1` | Campus ID |
-| `--output` | `-o` | no | stdout | Write JSON to a file instead of stdout |
-| `--pretty` | `-p` | no | off | Pretty-print the JSON output |
+| Flag        | Short | Required | Default | Description                            |
+| ----------- | ----- | -------- | ------- | -------------------------------------- |
+| `--term`    | `-t`  | yes      | —       | Term ID (see below)                    |
+| `--subject` | `-s`  | yes      | —       | Subject code (e.g. `CSCI`, `MATH`)     |
+| `--campus`  | `-c`  | no       | `1`     | Campus ID                              |
+| `--output`  | `-o`  | no       | stdout  | Write JSON to a file instead of stdout |
+| `--pretty`  | `-p`  | no       | off     | Pretty-print the JSON output           |
 
 Output goes to **stdout** by default, making it easy to pipe to other tools.
 
@@ -55,10 +55,10 @@ pnpm start -t 202503 -s MATH -o math.json
 George Washington University term IDs follow the format `YYYYSS`:
 
 | Suffix | Semester |
-|--------|----------|
-| `01` | Spring |
-| `02` | Summer |
-| `03` | Fall |
+| ------ | -------- |
+| `01`   | Spring   |
+| `02`   | Summer   |
+| `03`   | Fall     |
 
 Examples: `202601` = Spring 2026, `202503` = Fall 2025, `202502` = Summer 2025.
 

@@ -35,7 +35,7 @@ pnpm test
 
 ### `GET /terms`
 
-Returns a list of supported academic terms, most recent first.  The window
+Returns a list of supported academic terms, most recent first. The window
 covers the previous year through two years ahead and updates automatically
 with the calendar — no code changes needed each year.
 
@@ -131,10 +131,10 @@ A `200` page that is not the schedule printer (a login wall, block page, or main
 
 #### Error responses
 
-| Status | Meaning |
-|--------|---------|
-| `400`  | Invalid `termId` (format or outside the published year window), unknown `dept` code, or more than one `dept` value |
-| `404`  | Route does not exist |
+| Status | Meaning                                                                                                                                                               |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `400`  | Invalid `termId` (format or outside the published year window), unknown `dept` code, or more than one `dept` value                                                    |
+| `404`  | Route does not exist                                                                                                                                                  |
 | `502`  | GWU upstream fetch failed (network error, site down, or a non-schedule page). For the all-departments route, this is returned only when every department fetch fails. |
 
 ## Cache
@@ -159,9 +159,9 @@ The API is stateless except for the file cache. It works well on platforms like 
 
 Set these environment variables in your hosting platform:
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `PORT` | `3000` | Port the server listens on (must be 1–65535) |
+| Variable       | Default   | Description                                                     |
+| -------------- | --------- | --------------------------------------------------------------- |
+| `PORT`         | `3000`    | Port the server listens on (must be 1–65535)                    |
 | `CACHE_TTL_MS` | `3600000` | Cache time-to-live in milliseconds (must be a positive integer) |
 
 **Important**: The scraper fetches data from `my.gwu.edu`. If deploying outside the GWU network, you may need to route traffic through a GWU VPN or proxy, or the scrape will fail with a 502 error.
