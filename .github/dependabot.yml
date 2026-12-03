@@ -13,3 +13,7 @@ updates:
         dependency-type: development
     cooldown:
       default-days: 7
+    # engines.node is 22; a layout test pins @types/node to the 22 line.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
